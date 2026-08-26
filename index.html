@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quote Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F7F4EF;
+    --surface: #FFFFFF;
+    --surface2: #EFEAE1;
+    --border: #DDD6C9;
+    --border-dark: #C4BBA9;
+    --ink: #2A2622;
+    --muted: #7A7468;
+    --green: #2E5D4F;
+    --terracotta: #B5482E;
+    --gold: #B8924A;
+    --mono: 'DM Mono', ui-monospace, Menlo, monospace;
+    --sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --display: 'Playfair Display', Georgia, serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-weight: 300;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* ── header ─────────────────────────────────────────────────────────── */
+  header {
+    display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap;
+    padding: 14px 22px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  h1 {
+    font-family: var(--display); font-weight: 700;
+    font-size: 21px; margin: 0; letter-spacing: -0.01em;
+  }
+  h1 em { font-style: italic; color: var(--gold); }
+  .subtitle {
+    font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--muted);
+  }
+  .tabs { margin-left: auto; display: flex; gap: 4px; }
+  .tab {
+    font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em;
+    text-transform: uppercase; padding: 7px 15px; cursor: pointer;
+    background: transparent; border: 1px solid transparent; border-radius: 3px;
+    color: var(--muted);
+  }
+  .tab:hover { color: var(--ink); }
+  .tab.on { background: var(--ink); color: var(--bg); }
+
+  /* ── layout ─────────────────────────────────────────────────────────── */
+  main { padding: 18px 22px 28px; max-width: 1400px; margin: 0 auto; }
+  .cols { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 18px; align-items: start; }
+  @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 15px 16px;
+    margin-bottom: 14px;
+  }
+  .card:last-child { margin-bottom: 0; }
+
+  .card-head {
+    display: flex; align-items: center; gap: 10px;
+    font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .card-head .n { color: var(--gold); }
+  .card-head .right { margin-left: auto; text-transform: none; letter-spacing: 0.04em; }
+
+  /* ── fields ─────────────────────────────────────────────────────────── */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 12px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 9px 12px; }
+  @media (max-width: 560px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+
+  .f { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .f label {
+    font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.07em;
+    text-transform: uppercase; color: var(--muted);
+  }
+  input, select {
+    font-family: var(--sans); font-size: 14px; color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 3px; padding: 6px 8px; width: 100%;
+    -webkit-appearance: none; appearance: none;
+  }
+  input:focus, select:focus { outline: none; border-color: var(--border-dark); }
+  input[type=number] { font-family: var(--mono); }
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237a7468' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 8px center;
+    padding-right: 24px;
+  }
+  input.empty, select.empty { border-color: var(--gold); background: #FDFAF3; }
+
+  .row-check { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--muted); }
+  .row-check input { width: auto; }
+
+  /* ── buttons ────────────────────────────────────────────────────────── */
+  button {
+    font-family: var(--mono); font-size: 11px; letter-spacing: 0.07em;
+    padding: 7px 13px; border-radius: 3px; cursor: pointer;
+    border: 1px solid var(--border-dark); background: var(--surface); color: var(--ink);
+  }
+  button:hover { background: var(--surface2); }
+  button.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  button.primary:hover { background: #40392f; }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-row { display: flex; gap: 7px; flex-wrap: wrap; }
+
+  /* ── accordion ──────────────────────────────────────────────────────── */
+  details.acc { border: 1px solid var(--border); border-radius: 4px; background: var(--surface); margin-bottom: 14px; }
+  details.acc > summary {
+    list-style: none; cursor: pointer; padding: 12px 16px;
+    font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--muted);
+    display: flex; align-items: center; gap: 9px;
+  }
+  details.acc > summary::-webkit-details-marker { display: none; }
+  details.acc > summary::after { content: '+'; margin-left: auto; font-size: 14px; }
+  details.acc[open] > summary::after { content: '\2212'; }
+  details.acc > summary:hover { color: var(--ink); }
+  .acc-body { padding: 0 16px 16px; }
+
+  /* ── notices ────────────────────────────────────────────────────────── */
+  .notice {
+    border-left: 2px solid var(--gold); background: #FDFAF3;
+    padding: 9px 12px; font-size: 13px; color: #6B5526; margin-bottom: 12px;
+  }
+  .notice.ok { border-left-color: var(--green); background: #F1F6F3; color: #245043; }
+  .notice strong { font-weight: 500; }
+  .notice.hidden { display: none; }
+
+  /* ── totals ─────────────────────────────────────────────────────────── */
+  .lines { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .lines td { padding: 4px 0; vertical-align: baseline; }
+  .lines td.amt { text-align: right; font-family: var(--mono); white-space: nowrap; }
+  .lines td.qty { text-align: right; font-family: var(--mono); color: var(--muted); font-size: 12px; white-space: nowrap; padding-right: 14px; }
+  .lines tr.rule td { border-top: 1px solid var(--border); padding-top: 8px; }
+  .lines tr.sub td { font-weight: 500; }
+  .lines tr.tax td { color: var(--muted); }
+  .lines tr.total td {
+    border-top: 1px solid var(--border-dark); padding-top: 9px;
+    font-family: var(--display); font-size: 20px; font-weight: 700;
+  }
+  .lines tr.total td.amt { color: var(--green); }
+  .lines tr.muted td { color: var(--muted); }
+
+  .big {
+    font-family: var(--display); font-weight: 700; font-size: 30px;
+    line-height: 1.1; letter-spacing: -0.01em;
+  }
+  .big.green { color: var(--green); }
+  .stat { display: flex; flex-direction: column; gap: 2px; }
+  .stat .k {
+    font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.07em;
+    text-transform: uppercase; color: var(--muted);
+  }
+  .stat .v { font-family: var(--mono); font-size: 17px; }
+  .stat .v.gold { color: var(--gold); }
+  .stat .v.green { color: var(--green); }
+
+  pre.out {
+    font-family: var(--mono); font-size: 11.5px; line-height: 1.55;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 3px; padding: 13px; margin: 0;
+    white-space: pre; overflow-x: auto;
+  }
+  .locked { text-align: center; color: var(--muted); padding: 26px 12px; font-size: 13px; }
+
+  footer {
+    font-family: var(--mono); font-size: 10px; letter-spacing: 0.05em;
+    color: var(--muted); text-align: center; padding: 4px 22px 22px;
+  }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Quote <em>Builder</em></h1>
+  <span class="subtitle">Color grading &middot; Quebec</span>
+  <div class="tabs">
+    <button class="tab on" id="tabQuote">Quote</button>
+    <button class="tab" id="tabPay">Payment</button>
+  </div>
+</header>
+
+<main>
+
+<!-- ══════════════ RATE CARD ══════════════ -->
+<details class="acc" id="rateAcc">
+  <summary>Rate card <span id="rateStatus" style="margin-left:9px;text-transform:none;letter-spacing:0.04em"></span></summary>
+  <div class="acc-body">
+    <div class="notice" id="rateNotice">
+      <strong>No figures ship in this file.</strong>
+      Your rate card lives only in this browser, so this tool can stay in a public repo without
+      publishing your rates or your floors. Export a backup once you have filled it in.
+    </div>
+
+    <div id="tierFields"></div>
+
+    <div class="card-head" style="margin-top:16px"><span class="n">&sect;</span> VFX and rush</div>
+    <div class="grid3">
+      <div class="f"><label>Cleanup simple / shot</label><input type="number" id="rc_vfxSimple" step="1"></div>
+      <div class="f"><label>Cleanup complex / shot</label><input type="number" id="rc_vfxComplex" step="1"></div>
+      <div class="f"><label>Split screen / comp / shot</label><input type="number" id="rc_vfxSplit" step="1"></div>
+      <div class="f"><label>VFX day rate</label><input type="number" id="rc_vfxDay" step="1"></div>
+      <div class="f"><label>Rush standard (x)</label><input type="number" id="rc_rushStd" step="0.1"></div>
+      <div class="f"><label>Rush extreme (x)</label><input type="number" id="rc_rushMax" step="0.1"></div>
+    </div>
+
+    <div class="card-head" style="margin-top:16px"><span class="n">&sect;</span> Tax and reserve</div>
+    <div class="grid3">
+      <div class="f"><label>GST %</label><input type="number" id="rc_gst" step="0.001"></div>
+      <div class="f"><label>QST %</label><input type="number" id="rc_qst" step="0.001"></div>
+      <div class="f"><label>Tax reserve %</label><input type="number" id="rc_reserve" step="0.1"></div>
+      <div class="f"><label>Revisions included</label><input type="number" id="rc_revIncl" step="1"></div>
+      <div class="f"><label>Rates last verified</label><input type="date" id="rc_verified"></div>
+    </div>
+
+    <div class="btn-row" style="margin-top:15px">
+      <button class="primary" id="btnSaveRates">Save rate card</button>
+      <button id="btnExport">Export JSON</button>
+      <button id="btnImport">Import JSON</button>
+      <input type="file" id="fileImport" accept="application/json,.json" class="hidden">
+      <button id="btnClear">Clear</button>
+    </div>
+  </div>
+</details>
+
+<!-- ══════════════ QUOTE TAB ══════════════ -->
+<div id="paneQuote">
+<div class="cols">
+
+  <div>
+    <!-- intake -->
+    <div class="card">
+      <div class="card-head">
+        <span class="n">01</span> Client intake
+        <span class="right" id="intakeCount"></span>
+      </div>
+      <div class="notice" id="intakeNotice">
+        Do not quote without a complete intake. The quote stays locked until all nine are answered.
+      </div>
+      <div class="grid2">
+        <div class="f"><label>1 &middot; Project type</label>
+          <select id="in_type"><option value="">select</option>
+            <option>AD</option><option>MV</option><option>FILM</option><option>TV</option>
+            <option>DOC</option><option>CORPORATE</option><option>WEB</option><option>YT</option>
+          </select></div>
+        <div class="f"><label>9 &middot; Market of reference</label>
+          <select id="in_market"><option value="">select</option></select></div>
+        <div class="f"><label>2 &middot; Camera(s)</label><input type="text" id="in_cam" placeholder="ARRI Alexa 35"></div>
+        <div class="f"><label>3 &middot; Editing software</label><input type="text" id="in_edit" placeholder="Premiere Pro"></div>
+        <div class="f"><label>4 &middot; Deliverables and versions</label><input type="text" id="in_deliv" placeholder="3 formats, 1 version"></div>
+        <div class="f"><label>5 &middot; Delivery type</label>
+          <select id="in_dtype"><option value="">select</option>
+            <option>Individual clips with handles</option>
+            <option>Timeline export</option>
+          </select></div>
+        <div class="f"><label>6 &middot; Delivery resolution</label><input type="text" id="in_res" placeholder="UHD 3840x2160"></div>
+        <div class="f"><label>7 &middot; VFX presence</label>
+          <select id="in_vfx"><option value="">select</option>
+            <option>None</option><option>Plates only</option><option>Compositing handoff</option>
+          </select></div>
+        <div class="f"><label>8 &middot; Desired delivery date</label><input type="date" id="in_date"></div>
+      </div>
+    </div>
+
+    <!-- scope -->
+    <div class="card">
+      <div class="card-head"><span class="n">02</span> Scope</div>
+      <div class="grid2">
+        <div class="f"><label>Day rate <span id="lblCur"></span></label><input type="number" id="q_rate" step="10"></div>
+        <div class="f"><label>Rush multiplier</label>
+          <select id="q_rush"><option value="1">None (1x)</option></select></div>
+        <div class="f"><label>Prep and setup (days)</label><input type="number" id="q_prep" step="0.5" value="0"></div>
+        <div class="f"><label>Color grade (days)</label><input type="number" id="q_grade" step="0.5" value="0"></div>
+        <div class="f"><label>Revisions (days)</label><input type="number" id="q_rev" step="0.5" value="0"></div>
+        <div class="f"><label>Output and delivery (days)</label><input type="number" id="q_out" step="0.5" value="0"></div>
+      </div>
+      <div class="row-check" style="margin-top:10px">
+        <input type="checkbox" id="q_prepConform">
+        <label for="q_prepConform">Bill prep at the conform rate instead of the day rate</label>
+      </div>
+    </div>
+
+    <details class="acc">
+      <summary>VFX and hard costs</summary>
+      <div class="acc-body">
+        <div class="grid3">
+          <div class="f"><label>Cleanup simple (shots)</label><input type="number" id="q_vs" step="1" value="0"></div>
+          <div class="f"><label>Cleanup complex (shots)</label><input type="number" id="q_vc" step="1" value="0"></div>
+          <div class="f"><label>Split screen (shots)</label><input type="number" id="q_vp" step="1" value="0"></div>
+          <div class="f"><label>VFX days</label><input type="number" id="q_vd" step="0.5" value="0"></div>
+          <div class="f"><label>Hard costs</label><input type="number" id="q_hard" step="10" value="0"></div>
+          <div class="f"><label>Payment terms</label>
+            <select id="q_terms"><option>Net 30</option><option>Net 15</option></select></div>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <div>
+    <div class="card">
+      <div class="card-head"><span class="n">03</span> Quote<span class="right" id="tierLabel"></span></div>
+      <div class="notice hidden" id="floorWarn"></div>
+      <div id="quoteBody"></div>
+    </div>
+
+    <div class="card" id="outCard">
+      <div class="card-head">
+        <span class="n">04</span> Client-ready quote
+        <span class="right"><button id="btnCopy">Copy</button></span>
+      </div>
+      <pre class="out" id="quoteText"></pre>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ══════════════ PAYMENT TAB ══════════════ -->
+<div id="panePay" class="hidden">
+<div class="cols">
+  <div>
+    <div class="card">
+      <div class="card-head"><span class="n">01</span> Payment received</div>
+      <div class="notice ok">
+        Set aside on receipt, not at month end. GST and QST in this payment are not income,
+        they are held for quarterly remittance.
+      </div>
+      <div class="grid2">
+        <div class="f"><label>Market</label><select id="p_market"></select></div>
+        <div class="f"><label>Amount is</label>
+          <select id="p_mode">
+            <option value="gross">Total received (tax included)</option>
+            <option value="net">Fee before tax</option>
+          </select></div>
+        <div class="f"><label>Amount <span id="p_lblCur"></span></label><input type="number" id="p_amt" step="0.01" value="0"></div>
+        <div class="f"><label>Tax reserve %</label><input type="number" id="p_reserve" step="0.1"></div>
+      </div>
+      <div class="row-check" style="margin-top:10px">
+        <input type="checkbox" id="p_taxed" checked>
+        <label for="p_taxed">GST and QST were charged on this invoice</label>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <div class="card-head"><span class="n">02</span> Split<span class="right" id="p_base"></span></div>
+      <div id="payBody"></div>
+    </div>
+  </div>
+</div>
+</div>
+
+</main>
+
+<footer id="foot"></footer>
+
+<script>
+'use strict';
+
+// ── storage ──────────────────────────────────────────────────────────────────
+var KEY = 'quoteBuilder.rateCard.v1';
+
+var TIER_IDS = ['qc', 'ca', 'us'];
+var TIER_NAMES = { qc: 'QC / local', ca: 'Toronto / English Canada', us: 'US' };
+
+function blankCard() {
+  var t = {};
+  TIER_IDS.forEach(function (id) {
+    t[id] = { label: TIER_NAMES[id], currency: id === 'us' ? 'USD' : 'CAD',
+              day: null, floor: null, prep: null, taxable: id !== 'us' };
+  });
+  return {
+    tiers: t,
+    vfx: { simple: null, complex: null, split: null, day: null },
+    rush: { std: 1.5, max: 2 },
+    gst: 5, qst: 9.975, reserve: 37, revIncl: 2,
+    verified: ''
+  };
+}
+
+function load() {
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (!raw) return blankCard();
+    var p = JSON.parse(raw);
+    var b = blankCard();
+    // shallow merge so a card saved by an older version still opens
+    if (p.tiers) TIER_IDS.forEach(function (id) {
+      if (p.tiers[id]) Object.assign(b.tiers[id], p.tiers[id]);
+    });
+    if (p.vfx) Object.assign(b.vfx, p.vfx);
+    if (p.rush) Object.assign(b.rush, p.rush);
+    ['gst', 'qst', 'reserve', 'revIncl', 'verified'].forEach(function (k) {
+      if (p[k] !== undefined && p[k] !== null) b[k] = p[k];
+    });
+    return b;
+  } catch (e) { return blankCard(); }
+}
+
+function save(c) {
+  try { localStorage.setItem(KEY, JSON.stringify(c)); return true; }
+  catch (e) { return false; }
+}
+
+var card = load();
+
+// ── helpers ──────────────────────────────────────────────────────────────────
+function $(id) { return document.getElementById(id); }
+function num(v) { var n = parseFloat(v); return isFinite(n) ? n : 0; }
+function has(v) { return v !== null && v !== undefined && v !== '' && isFinite(v); }
+
+function money(v, cur) {
+  try {
+    return v.toLocaleString('en-CA', { style: 'currency', currency: cur || 'CAD' });
+  } catch (e) { return '$' + v.toFixed(2); }
+}
+
+function days(n) { return n + (n === 1 ? ' day' : ' days'); }
+
+function activeTierId() { return $('in_market').value || 'qc'; }
+function activeTier() { return card.tiers[activeTierId()]; }
+
+function cardReady(id) {
+  var t = card.tiers[id || activeTierId()];
+  return has(t.day) && has(t.floor);
+}
+
+// ── rate card UI ─────────────────────────────────────────────────────────────
+function buildTierFields() {
+  var html = '';
+  TIER_IDS.forEach(function (id) {
+    html += '<div class="card-head" style="margin-top:14px"><span class="n">&sect;</span> ' +
+            TIER_NAMES[id] + '</div><div class="grid3">' +
+      '<div class="f"><label>Day rate</label><input type="number" id="rc_' + id + '_day" step="10"></div>' +
+      '<div class="f"><label>Floor</label><input type="number" id="rc_' + id + '_floor" step="10"></div>' +
+      '<div class="f"><label>Prep / conform day</label><input type="number" id="rc_' + id + '_prep" step="10"></div>' +
+      '<div class="f"><label>Currency</label><select id="rc_' + id + '_cur">' +
+        '<option>CAD</option><option>USD</option></select></div>' +
+      '<div class="f"><label>GST / QST applies</label><select id="rc_' + id + '_tax">' +
+        '<option value="yes">Yes</option><option value="no">No (zero rated)</option></select></div>' +
+    '</div>';
+  });
+  $('tierFields').innerHTML = html;
+}
+
+function fillRateForm() {
+  TIER_IDS.forEach(function (id) {
+    var t = card.tiers[id];
+    $('rc_' + id + '_day').value = has(t.day) ? t.day : '';
+    $('rc_' + id + '_floor').value = has(t.floor) ? t.floor : '';
+    $('rc_' + id + '_prep').value = has(t.prep) ? t.prep : '';
+    $('rc_' + id + '_cur').value = t.currency;
+    $('rc_' + id + '_tax').value = t.taxable ? 'yes' : 'no';
+  });
+  $('rc_vfxSimple').value = has(card.vfx.simple) ? card.vfx.simple : '';
+  $('rc_vfxComplex').value = has(card.vfx.complex) ? card.vfx.complex : '';
+  $('rc_vfxSplit').value = has(card.vfx.split) ? card.vfx.split : '';
+  $('rc_vfxDay').value = has(card.vfx.day) ? card.vfx.day : '';
+  $('rc_rushStd').value = card.rush.std;
+  $('rc_rushMax').value = card.rush.max;
+  $('rc_gst').value = card.gst;
+  $('rc_qst').value = card.qst;
+  $('rc_reserve').value = card.reserve;
+  $('rc_revIncl').value = card.revIncl;
+  $('rc_verified').value = card.verified || '';
+}
+
+function readRateForm() {
+  TIER_IDS.forEach(function (id) {
+    var t = card.tiers[id];
+    var d = $('rc_' + id + '_day').value, f = $('rc_' + id + '_floor').value,
+        p = $('rc_' + id + '_prep').value;
+    t.day = d === '' ? null : num(d);
+    t.floor = f === '' ? null : num(f);
+    t.prep = p === '' ? null : num(p);
+    t.currency = $('rc_' + id + '_cur').value;
+    t.taxable = $('rc_' + id + '_tax').value === 'yes';
+  });
+  var v = card.vfx;
+  v.simple = $('rc_vfxSimple').value === '' ? null : num($('rc_vfxSimple').value);
+  v.complex = $('rc_vfxComplex').value === '' ? null : num($('rc_vfxComplex').value);
+  v.split = $('rc_vfxSplit').value === '' ? null : num($('rc_vfxSplit').value);
+  v.day = $('rc_vfxDay').value === '' ? null : num($('rc_vfxDay').value);
+  card.rush.std = num($('rc_rushStd').value) || 1.5;
+  card.rush.max = num($('rc_rushMax').value) || 2;
+  card.gst = num($('rc_gst').value);
+  card.qst = num($('rc_qst').value);
+  card.reserve = num($('rc_reserve').value);
+  card.revIncl = num($('rc_revIncl').value);
+  card.verified = $('rc_verified').value;
+}
+
+function refreshRateStatus() {
+  var set = TIER_IDS.filter(cardReady).length;
+  var el = $('rateStatus');
+  if (set === 0) { el.textContent = 'not set'; el.style.color = 'var(--gold)'; }
+  else { el.textContent = set + ' of 3 tiers set'; el.style.color = 'var(--green)'; }
+  $('rateNotice').classList.toggle('hidden', set > 0);
+
+  var bits = [];
+  if (card.verified) bits.push('Rates last verified ' + card.verified);
+  bits.push('Figures live in this browser only, never in the source');
+  $('foot').textContent = bits.join('  ·  ');
+}
+
+// ── market and rush selects ──────────────────────────────────────────────────
+function fillMarketSelects() {
+  ['in_market', 'p_market'].forEach(function (id) {
+    var sel = $(id), prev = sel.value;
+    var opts = id === 'in_market' ? '<option value="">select</option>' : '';
+    TIER_IDS.forEach(function (t) {
+      opts += '<option value="' + t + '">' + TIER_NAMES[t] + '</option>';
+    });
+    sel.innerHTML = opts;
+    sel.value = prev;
+    if (id === 'p_market' && !sel.value) sel.value = 'qc';
+  });
+}
+
+function fillRushSelect() {
+  var sel = $('q_rush'), prev = sel.value;
+  sel.innerHTML = '<option value="1">None (1x)</option>' +
+    '<option value="' + card.rush.std + '">Standard (' + card.rush.std + 'x)</option>' +
+    '<option value="' + card.rush.max + '">Extreme (' + card.rush.max + 'x)</option>';
+  sel.value = prev && sel.querySelector('option[value="' + prev + '"]') ? prev : '1';
+}
+
+// ── intake gate ──────────────────────────────────────────────────────────────
+var INTAKE = ['in_type', 'in_cam', 'in_edit', 'in_deliv', 'in_dtype',
+              'in_res', 'in_vfx', 'in_date', 'in_market'];
+
+function intakeDone() {
+  var n = 0;
+  INTAKE.forEach(function (id) {
+    var el = $(id), ok = el.value.trim() !== '';
+    el.classList.toggle('empty', !ok);
+    if (ok) n++;
+  });
+  return n;
+}
+
+// ── quote ────────────────────────────────────────────────────────────────────
+function computeQuote() {
+  var t = activeTier();
+  var rate = num($('q_rate').value);
+  var rush = num($('q_rush').value) || 1;
+  var prepD = num($('q_prep').value), gradeD = num($('q_grade').value),
+      revD = num($('q_rev').value), outD = num($('q_out').value);
+  var prepAtConform = $('q_prepConform').checked && has(t.prep);
+  var prepRate = prepAtConform ? t.prep : rate;
+
+  var lines = [];
+  if (prepD > 0) lines.push({ k: 'Prep and setup', q: days(prepD), v: prepD * prepRate * rush });
+  if (gradeD > 0) lines.push({ k: 'Color grade', q: days(gradeD), v: gradeD * rate * rush });
+  if (revD > 0) lines.push({ k: 'Revisions', q: days(revD), v: revD * rate * rush });
+  if (outD > 0) lines.push({ k: 'Output and delivery', q: days(outD), v: outD * rate * rush });
+
+  var vs = num($('q_vs').value), vc = num($('q_vc').value),
+      vp = num($('q_vp').value), vd = num($('q_vd').value);
+  if (vs > 0 && has(card.vfx.simple)) lines.push({ k: 'VFX cleanup simple', q: vs + ' shots', v: vs * card.vfx.simple });
+  if (vc > 0 && has(card.vfx.complex)) lines.push({ k: 'VFX cleanup complex', q: vc + ' shots', v: vc * card.vfx.complex });
+  if (vp > 0 && has(card.vfx.split)) lines.push({ k: 'Split screen / comp', q: vp + ' shots', v: vp * card.vfx.split });
+  if (vd > 0 && has(card.vfx.day)) lines.push({ k: 'VFX session', q: days(vd), v: vd * card.vfx.day });
+
+  var hard = num($('q_hard').value);
+  if (hard > 0) lines.push({ k: 'Hard costs', q: '', v: hard });
+
+  var subtotal = lines.reduce(function (a, l) { return a + l.v; }, 0);
+  var gst = t.taxable ? subtotal * card.gst / 100 : 0;
+  var qst = t.taxable ? subtotal * card.qst / 100 : 0;
+
+  return {
+    tier: t, lines: lines, subtotal: subtotal, gst: gst, qst: qst,
+    total: subtotal + gst + qst, rate: rate, rush: rush,
+    labourDays: prepD + gradeD + revD + outD,
+    cur: t.currency
+  };
+}
+
+function renderQuote() {
+  var n = intakeDone();
+  $('intakeCount').textContent = n + ' of 9 complete';
+  $('intakeCount').style.color = n === 9 ? 'var(--green)' : 'var(--gold)';
+  $('intakeNotice').classList.toggle('hidden', n === 9);
+
+  var t = activeTier();
+  $('lblCur').textContent = '(' + t.currency + ')';
+  $('tierLabel').textContent = t.label;
+
+  // prefill the day rate from the tier when the field is untouched
+  if (!$('q_rate').dataset.touched && has(t.day)) $('q_rate').value = t.day;
+
+  var ready = cardReady() && n === 9;
+  if (!ready) {
+    var why = !cardReady()
+      ? 'Set the day rate and floor for ' + t.label + ' in the rate card above.'
+      : 'Complete all nine intake items to unlock the quote.';
+    $('quoteBody').innerHTML = '<div class="locked">' + why + '</div>';
+    $('quoteText').textContent = '';
+    $('outCard').classList.add('hidden');
+    $('floorWarn').classList.add('hidden');
+    return;
+  }
+  $('outCard').classList.remove('hidden');
+
+  var q = computeQuote();
+  var effective = q.rate * q.rush;
+
+  // floor guard, gold because this is a warning and not a realized loss
+  var fw = $('floorWarn');
+  if (has(t.floor) && effective < t.floor) {
+    fw.innerHTML = '<strong>Below the ' + t.label + ' floor of ' + money(t.floor, q.cur) + '.</strong> ' +
+      'This quote prices at ' + money(effective, q.cur) + ' per day. Reduce scope rather than rate, ' +
+      'decline, or record it deliberately as a flagged test rate exception in Status.md.';
+    fw.classList.remove('hidden');
+  } else {
+    fw.classList.add('hidden');
+  }
+
+  var h = '<table class="lines">';
+  q.lines.forEach(function (l) {
+    h += '<tr><td>' + l.k + '</td><td class="qty">' + l.q + '</td>' +
+         '<td class="amt">' + money(l.v, q.cur) + '</td></tr>';
+  });
+  if (!q.lines.length) h += '<tr class="muted"><td colspan="3">No scope entered yet.</td></tr>';
+  h += '<tr class="rule sub"><td>Subtotal</td><td class="qty">' +
+       (q.labourDays ? days(q.labourDays) : '') + '</td><td class="amt">' +
+       money(q.subtotal, q.cur) + '</td></tr>';
+  if (q.tier.taxable) {
+    h += '<tr class="tax"><td>GST ' + card.gst + '%</td><td></td><td class="amt">' + money(q.gst, q.cur) + '</td></tr>';
+    h += '<tr class="tax"><td>QST ' + card.qst + '%</td><td></td><td class="amt">' + money(q.qst, q.cur) + '</td></tr>';
+  } else {
+    h += '<tr class="tax"><td>GST / QST</td><td class="qty">zero rated</td><td class="amt">' + money(0, q.cur) + '</td></tr>';
+  }
+  h += '<tr class="total"><td>Total</td><td></td><td class="amt">' + money(q.total, q.cur) + '</td></tr>';
+  h += '</table>';
+  $('quoteBody').innerHTML = h;
+
+  $('quoteText').textContent = quoteText(q);
+}
+
+function pad(s, n) { s = String(s); return s + new Array(Math.max(1, n - s.length + 1)).join(' '); }
+function padL(s, n) { s = String(s); return new Array(Math.max(1, n - s.length + 1)).join(' ') + s; }
+
+function quoteText(q) {
+  var L = [];
+  var today = new Date().toISOString().slice(0, 10);
+  L.push('QUOTE  ·  Ismael OB, Colorist');
+  L.push('Prepared ' + today);
+  L.push('');
+  L.push('Project      ' + $('in_type').value);
+  L.push('Market       ' + q.tier.label);
+  L.push('Cameras      ' + $('in_cam').value);
+  L.push('Deliverables ' + $('in_deliv').value + ', ' + $('in_res').value);
+  L.push('Delivery     ' + $('in_dtype').value + ', by ' + $('in_date').value);
+  L.push('');
+  q.lines.forEach(function (l) {
+    L.push(pad(l.k, 24) + pad(l.q, 11) + padL(money(l.v, q.cur), 14));
+  });
+  L.push(new Array(50).join('-'));
+  L.push(pad('Subtotal', 35) + padL(money(q.subtotal, q.cur), 14));
+  if (q.tier.taxable) {
+    L.push(pad('GST ' + card.gst + '%', 35) + padL(money(q.gst, q.cur), 14));
+    L.push(pad('QST ' + card.qst + '%', 35) + padL(money(q.qst, q.cur), 14));
+  } else {
+    L.push(pad('GST / QST', 35) + padL('zero rated', 14));
+  }
+  L.push(pad('Total', 35) + padL(money(q.total, q.cur), 14));
+  L.push('');
+  L.push('Terms');
+  L.push('  ' + card.revIncl + ' revision rounds included, additional rounds at day rate.');
+  L.push('  50% kill fee applies after work begins.');
+  L.push('  No upfront deposit.');
+  L.push('  Payment terms: ' + $('q_terms').value + '. Late payment 1.5% per month.');
+  if (q.rush > 1) L.push('  Rush multiplier of ' + q.rush + 'x applied to the day rate.');
+  return L.join('\n');
+}
+
+// ── payment split ────────────────────────────────────────────────────────────
+function renderPay() {
+  var t = card.tiers[$('p_market').value || 'qc'];
+  var cur = t.currency;
+  $('p_lblCur').textContent = '(' + cur + ')';
+
+  var taxed = $('p_taxed').checked && t.taxable;
+  var amt = num($('p_amt').value);
+  var rate = num($('p_reserve').value) / 100;
+  var g = card.gst / 100, s = card.qst / 100;
+
+  var fee, gst, qst;
+  if (taxed) {
+    if ($('p_mode').value === 'gross') { fee = amt / (1 + g + s); }
+    else { fee = amt; }
+    gst = fee * g; qst = fee * s;
+  } else {
+    fee = amt; gst = 0; qst = 0;
+  }
+  var reserve = fee * rate;
+  var spendable = fee - reserve;
+
+  $('p_base').textContent = 'Reserve applies to the fee, ' + money(fee, cur);
+
+  var h = '<table class="lines">';
+  h += '<tr><td>Total received</td><td class="amt">' + money(fee + gst + qst, cur) + '</td></tr>';
+  h += '<tr class="rule"><td>Fee (income)</td><td class="amt">' + money(fee, cur) + '</td></tr>';
+  if (taxed) {
+    h += '<tr class="tax"><td>GST ' + card.gst + '% (hold, not income)</td><td class="amt">' + money(gst, cur) + '</td></tr>';
+    h += '<tr class="tax"><td>QST ' + card.qst + '% (hold, not income)</td><td class="amt">' + money(qst, cur) + '</td></tr>';
+  } else {
+    h += '<tr class="tax"><td>GST / QST</td><td class="amt">zero rated</td></tr>';
+  }
+  h += '<tr class="rule"><td>Tax reserve ' + num($('p_reserve').value) + '% of fee</td><td class="amt">' + money(reserve, cur) + '</td></tr>';
+  h += '<tr class="total"><td>Spendable</td><td class="amt">' + money(spendable, cur) + '</td></tr>';
+  h += '</table>';
+
+  h += '<div class="grid3" style="margin-top:16px">' +
+    '<div class="stat"><span class="k">Remit quarterly</span><span class="v gold">' + money(gst + qst, cur) + '</span></div>' +
+    '<div class="stat"><span class="k">To tax reserve</span><span class="v gold">' + money(reserve, cur) + '</span></div>' +
+    '<div class="stat"><span class="k">Yours</span><span class="v green">' + money(spendable, cur) + '</span></div>' +
+    '</div>';
+
+  if (taxed) {
+    h += '<div class="notice" style="margin-top:14px;margin-bottom:0">' +
+      'Taking ' + num($('p_reserve').value) + '% of the full ' + money(fee + gst + qst, cur) +
+      ' instead of the fee would over reserve by ' +
+      money((gst + qst) * rate, cur) + '. The tax you collected is not income.</div>';
+  }
+
+  $('payBody').innerHTML = h;
+}
+
+// ── wiring ───────────────────────────────────────────────────────────────────
+buildTierFields();
+fillRateForm();
+fillMarketSelects();
+fillRushSelect();
+refreshRateStatus();
+
+$('q_rate').addEventListener('input', function () { this.dataset.touched = '1'; });
+$('in_market').addEventListener('change', function () { delete $('q_rate').dataset.touched; });
+
+var quoteInputs = ['in_type','in_cam','in_edit','in_deliv','in_dtype','in_res','in_vfx','in_date',
+  'in_market','q_rate','q_rush','q_prep','q_grade','q_rev','q_out','q_prepConform',
+  'q_vs','q_vc','q_vp','q_vd','q_hard','q_terms'];
+quoteInputs.forEach(function (id) {
+  $(id).addEventListener('input', renderQuote);
+  $(id).addEventListener('change', renderQuote);
+});
+
+['p_market','p_mode','p_amt','p_reserve','p_taxed'].forEach(function (id) {
+  $(id).addEventListener('input', renderPay);
+  $(id).addEventListener('change', renderPay);
+});
+
+$('btnSaveRates').addEventListener('click', function () {
+  readRateForm();
+  var ok = save(card);
+  fillRushSelect();
+  refreshRateStatus();
+  delete $('q_rate').dataset.touched;
+  renderQuote();
+  $('p_reserve').value = card.reserve;
+  renderPay();
+  this.textContent = ok ? 'Saved' : 'Saved for this session only';
+  var b = this;
+  setTimeout(function () { b.textContent = 'Save rate card'; }, 1600);
+});
+
+$('btnExport').addEventListener('click', function () {
+  readRateForm();
+  var blob = new Blob([JSON.stringify(card, null, 2)], { type: 'application/json' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'rate-card.json';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+});
+
+$('btnImport').addEventListener('click', function () { $('fileImport').click(); });
+$('fileImport').addEventListener('change', function (e) {
+  var f = e.target.files && e.target.files[0];
+  if (!f) return;
+  f.text().then(function (txt) {
+    try {
+      var p = JSON.parse(txt);
+      localStorage.setItem(KEY, JSON.stringify(p));
+      card = load();
+      fillRateForm(); fillRushSelect(); refreshRateStatus();
+      $('p_reserve').value = card.reserve;
+      delete $('q_rate').dataset.touched;
+      renderQuote(); renderPay();
+    } catch (err) {
+      alert('That file is not a valid rate card export.');
+    }
+  });
+  e.target.value = '';
+});
+
+$('btnClear').addEventListener('click', function () {
+  if (!confirm('Clear the saved rate card from this browser?')) return;
+  try { localStorage.removeItem(KEY); } catch (e) {}
+  card = blankCard();
+  fillRateForm(); fillRushSelect(); refreshRateStatus();
+  $('p_reserve').value = card.reserve;
+  renderQuote(); renderPay();
+});
+
+$('btnCopy').addEventListener('click', function () {
+  var txt = $('quoteText').textContent;
+  var b = this;
+  function done() { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1400); }
+  if (navigator.clipboard) navigator.clipboard.writeText(txt).then(done, done);
+  else done();
+});
+
+$('tabQuote').addEventListener('click', function () {
+  $('tabQuote').classList.add('on'); $('tabPay').classList.remove('on');
+  $('paneQuote').classList.remove('hidden'); $('panePay').classList.add('hidden');
+});
+$('tabPay').addEventListener('click', function () {
+  $('tabPay').classList.add('on'); $('tabQuote').classList.remove('on');
+  $('panePay').classList.remove('hidden'); $('paneQuote').classList.add('hidden');
+});
+
+if (!TIER_IDS.some(cardReady)) $('rateAcc').open = true;
+$('p_reserve').value = card.reserve;
+renderQuote();
+renderPay();
+</script>
+</body>
+</html>
