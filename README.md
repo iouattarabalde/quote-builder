@@ -33,13 +33,18 @@ The subtlety it exists to prevent: the reserve applies to the **fee**, not to th
 inclusive total. On a $3,600 job invoiced at $4,139.10, reserving on the gross over reserves
 by $199.47. The tool always shows which base it is applying to.
 
+## Rate card tab
+
+Your rate card lives on its own tab and feeds the other two. Market tiers on the left, VFX,
+rush, tax and reserve on the right. Every tab fits one screen, so nothing here needs scrolling.
+
 ## Your rate card is not in this file
 
 No figures ship in the source. The rate card lives in this browser's local storage, which is
 why this repo can be public without publishing your rates, your floors, or your exception
 policy.
 
-First run opens the rate card panel. Fill it in, save, and export a JSON backup. Import that
+First run opens on the rate card tab. Fill it in, save, and export a JSON backup. Import that
 backup to set up another browser or to restore after clearing site data. Clearing browser
 data clears the rate card, so keep the export somewhere.
 

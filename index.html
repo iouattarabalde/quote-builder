@@ -188,7 +188,7 @@
     font-family: var(--mono); font-size: 11.5px; line-height: 1.55;
     background: var(--surface2); border: 1px solid var(--border);
     border-radius: 3px; padding: 13px; margin: 0;
-    white-space: pre; overflow: auto; max-height: 32vh;
+    white-space: pre; overflow: auto; max-height: 40vh;
   }
   .locked { text-align: center; color: var(--muted); padding: 26px 12px; font-size: 13px; }
 
@@ -205,6 +205,7 @@
   <h1>Quote <em>Builder</em></h1>
   <span class="subtitle">Color grading &middot; Quebec</span>
   <div class="tabs">
+    <button class="tab" id="tabRates">Rate card</button>
     <button class="tab on" id="tabQuote">Quote</button>
     <button class="tab" id="tabPay">Payment</button>
   </div>
@@ -212,46 +213,64 @@
 
 <main>
 
-<!-- ══════════════ RATE CARD ══════════════ -->
-<details class="acc" id="rateAcc">
-  <summary>Rate card <span id="rateStatus" style="margin-left:9px;text-transform:none;letter-spacing:0.04em"></span></summary>
-  <div class="acc-body">
+<!-- ══════════════ RATE CARD TAB ══════════════ -->
+<div id="paneRates" class="hidden">
+<div class="cols">
+
+  <div>
+    <div class="card">
+      <div class="card-head">
+        <span class="n">01</span> Market tiers
+        <span class="right" id="rateStatus"></span>
+      </div>
+      <div id="tierFields"></div>
+    </div>
+  </div>
+
+  <div>
     <div class="notice" id="rateNotice">
       <strong>No figures ship in this file.</strong>
       Your rate card lives only in this browser, so this tool can stay in a public repo without
       publishing your rates or your floors. Export a backup once you have filled it in.
     </div>
 
-    <div id="tierFields"></div>
-
-    <div class="card-head" style="margin-top:16px"><span class="n">&sect;</span> VFX and rush</div>
-    <div class="grid3">
-      <div class="f"><label>Cleanup simple / shot</label><input type="number" id="rc_vfxSimple" step="1"></div>
-      <div class="f"><label>Cleanup complex / shot</label><input type="number" id="rc_vfxComplex" step="1"></div>
-      <div class="f"><label>Split screen / comp / shot</label><input type="number" id="rc_vfxSplit" step="1"></div>
-      <div class="f"><label>VFX day rate</label><input type="number" id="rc_vfxDay" step="1"></div>
-      <div class="f"><label>Rush standard (x)</label><input type="number" id="rc_rushStd" step="0.1"></div>
-      <div class="f"><label>Rush extreme (x)</label><input type="number" id="rc_rushMax" step="0.1"></div>
+    <div class="card">
+      <div class="card-head"><span class="n">02</span> VFX and rush</div>
+      <div class="grid3">
+        <div class="f"><label>Cleanup simple / shot</label><input type="number" id="rc_vfxSimple" step="1"></div>
+        <div class="f"><label>Cleanup complex / shot</label><input type="number" id="rc_vfxComplex" step="1"></div>
+        <div class="f"><label>Split screen / comp / shot</label><input type="number" id="rc_vfxSplit" step="1"></div>
+        <div class="f"><label>VFX day rate</label><input type="number" id="rc_vfxDay" step="1"></div>
+        <div class="f"><label>Rush standard (x)</label><input type="number" id="rc_rushStd" step="0.1"></div>
+        <div class="f"><label>Rush extreme (x)</label><input type="number" id="rc_rushMax" step="0.1"></div>
+      </div>
     </div>
 
-    <div class="card-head" style="margin-top:16px"><span class="n">&sect;</span> Tax and reserve</div>
-    <div class="grid3">
-      <div class="f"><label>GST %</label><input type="number" id="rc_gst" step="0.001"></div>
-      <div class="f"><label>QST %</label><input type="number" id="rc_qst" step="0.001"></div>
-      <div class="f"><label>Tax reserve %</label><input type="number" id="rc_reserve" step="0.1"></div>
-      <div class="f"><label>Revisions included</label><input type="number" id="rc_revIncl" step="1"></div>
-      <div class="f"><label>Rates last verified</label><input type="date" id="rc_verified"></div>
+    <div class="card">
+      <div class="card-head"><span class="n">03</span> Tax and reserve</div>
+      <div class="grid3">
+        <div class="f"><label>GST %</label><input type="number" id="rc_gst" step="0.001"></div>
+        <div class="f"><label>QST %</label><input type="number" id="rc_qst" step="0.001"></div>
+        <div class="f"><label>Tax reserve %</label><input type="number" id="rc_reserve" step="0.1"></div>
+        <div class="f"><label>Revisions included</label><input type="number" id="rc_revIncl" step="1"></div>
+        <div class="f"><label>Rates last verified</label><input type="date" id="rc_verified"></div>
+      </div>
     </div>
 
-    <div class="btn-row" style="margin-top:15px">
-      <button class="primary" id="btnSaveRates">Save rate card</button>
-      <button id="btnExport">Export JSON</button>
-      <button id="btnImport">Import JSON</button>
-      <input type="file" id="fileImport" accept="application/json,.json" class="hidden">
-      <button id="btnClear">Clear</button>
+    <div class="card">
+      <div class="card-head"><span class="n">04</span> Save and backup</div>
+      <div class="btn-row">
+        <button class="primary" id="btnSaveRates">Save rate card</button>
+        <button id="btnExport">Export JSON</button>
+        <button id="btnImport">Import JSON</button>
+        <input type="file" id="fileImport" accept="application/json,.json" class="hidden">
+        <button id="btnClear">Clear</button>
+      </div>
     </div>
   </div>
-</details>
+
+</div>
+</div>
 
 <!-- ══════════════ QUOTE TAB ══════════════ -->
 <div id="paneQuote">
@@ -459,8 +478,8 @@ function cardReady(id) {
 // ── rate card UI ─────────────────────────────────────────────────────────────
 function buildTierFields() {
   var html = '';
-  TIER_IDS.forEach(function (id) {
-    html += '<div class="card-head" style="margin-top:14px"><span class="n">&sect;</span> ' +
+  TIER_IDS.forEach(function (id, i) {
+    html += '<div class="card-head" style="margin-top:' + (i ? '16px' : '0') + '"><span class="n">&sect;</span> ' +
             TIER_NAMES[id] + '</div><div class="grid3">' +
       '<div class="f"><label>Day rate</label><input type="number" id="rc_' + id + '_day" step="10"></div>' +
       '<div class="f"><label>Floor</label><input type="number" id="rc_' + id + '_floor" step="10"></div>' +
@@ -529,7 +548,8 @@ function refreshRateStatus() {
   $('rateNotice').classList.toggle('hidden', set > 0);
 
   var bits = [];
-  if (card.verified) bits.push('Rates last verified ' + card.verified);
+  bits.push(set === 0 ? 'Rate card not set' : 'Rate card ' + set + '/3 tiers');
+  if (card.verified) bits.push('verified ' + card.verified);
   bits.push('Figures live in this browser only, never in the source');
   $('foot').textContent = bits.join('  ·  ');
 }
@@ -624,7 +644,7 @@ function renderQuote() {
   var ready = cardReady() && n === 9;
   if (!ready) {
     var why = !cardReady()
-      ? 'Set the day rate and floor for ' + t.label + ' in the rate card above.'
+      ? 'Set the day rate and floor for ' + t.label + ' on the Rate card tab.'
       : 'Complete all nine intake items to unlock the quote.';
     $('quoteBody').innerHTML = '<div class="locked">' + why + '</div>';
     $('quoteText').textContent = '';
@@ -844,16 +864,22 @@ $('btnCopy').addEventListener('click', function () {
   else done();
 });
 
-$('tabQuote').addEventListener('click', function () {
-  $('tabQuote').classList.add('on'); $('tabPay').classList.remove('on');
-  $('paneQuote').classList.remove('hidden'); $('panePay').classList.add('hidden');
-});
-$('tabPay').addEventListener('click', function () {
-  $('tabPay').classList.add('on'); $('tabQuote').classList.remove('on');
-  $('panePay').classList.remove('hidden'); $('paneQuote').classList.add('hidden');
+var TABS = { rates: 'paneRates', quote: 'paneQuote', pay: 'panePay' };
+var TAB_BTN = { rates: 'tabRates', quote: 'tabQuote', pay: 'tabPay' };
+
+function showTab(name) {
+  Object.keys(TABS).forEach(function (k) {
+    $(TABS[k]).classList.toggle('hidden', k !== name);
+    $(TAB_BTN[k]).classList.toggle('on', k === name);
+  });
+  window.scrollTo(0, 0);
+}
+
+Object.keys(TAB_BTN).forEach(function (k) {
+  $(TAB_BTN[k]).addEventListener('click', function () { showTab(k); });
 });
 
-if (!TIER_IDS.some(cardReady)) $('rateAcc').open = true;
+showTab(TIER_IDS.some(cardReady) ? 'quote' : 'rates');
 $('p_reserve').value = card.reserve;
 renderQuote();
 renderPay();
