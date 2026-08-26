@@ -111,8 +111,14 @@
   }
   input.empty, select.empty { border-color: var(--gold); background: #FDFAF3; }
 
+  /* the global appearance reset above strips the checkmark, so put it back */
+  input[type=checkbox] {
+    -webkit-appearance: checkbox; appearance: checkbox;
+    width: 14px; height: 14px; padding: 0; margin: 0;
+    accent-color: var(--green);
+  }
   .row-check { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--muted); }
-  .row-check input { width: auto; }
+  .row-check label { cursor: pointer; }
 
   /* ── buttons ────────────────────────────────────────────────────────── */
   button {
