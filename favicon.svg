@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Quote Builder">
+  <rect width="64" height="64" rx="13" fill="#2A2622"/>
+  <g fill="none" stroke-width="9">
+    <path d="M32 13 A17 17 0 0 1 46.72 38.5" stroke="#B8924A"/>
+    <path d="M46.72 38.5 A17 17 0 0 1 17.28 38.5" stroke="#B5482E"/>
+    <path d="M17.28 38.5 A17 17 0 0 1 32 13" stroke="#2E5D4F"/>
+  </g>
+  <path d="M39.5 37.5 L50 48" fill="none" stroke="#2A2622" stroke-width="11.5" stroke-linecap="round"/>
+  <path d="M40 38 L49.5 47.5" fill="none" stroke="#F7F4EF" stroke-width="6" stroke-linecap="round"/>
+</svg>
